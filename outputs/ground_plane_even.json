@@ -1,0 +1,101 @@
+{
+ "note": "Ground plane n.X=d in each flight's COLMAP frame (units NOT metric). Fitted by tightening GT-label ray clusters. metres_per_unit_assumed ASSUMES camera height 35 m above ground; unverified.",
+ "flights": {
+  "F0": {
+   "n": [
+    0.0756,
+    -0.0597,
+    0.9953
+   ],
+   "d": 13.179,
+   "score": 0.00109,
+   "cam_height_units": 13.116,
+   "n_labels": 520,
+   "metres_per_unit_assumed": 2.67
+  },
+  "F1": {
+   "n": [
+    0.0199,
+    -0.129,
+    0.9914
+   ],
+   "d": 9.518,
+   "score": 0.00478,
+   "cam_height_units": 9.382,
+   "n_labels": 564,
+   "metres_per_unit_assumed": 3.73
+  },
+  "F2": {
+   "n": [
+    -0.0162,
+    -0.0956,
+    0.9953
+   ],
+   "d": 11.045,
+   "score": 0.00193,
+   "cam_height_units": 11.006,
+   "n_labels": 1105,
+   "metres_per_unit_assumed": 3.18
+  },
+  "F3": {
+   "n": [
+    0.0096,
+    -0.6041,
+    0.7968
+   ],
+   "d": 10.137,
+   "score": 0.00208,
+   "cam_height_units": 9.971,
+   "n_labels": 838,
+   "metres_per_unit_assumed": 3.51
+  },
+  "F4": {
+   "n": [
+    -0.0989,
+    -0.1621,
+    0.9818
+   ],
+   "d": 10.378,
+   "score": 0.00442,
+   "cam_height_units": 10.443,
+   "n_labels": 483,
+   "metres_per_unit_assumed": 3.35
+  },
+  "F5": {
+   "n": [
+    -0.0266,
+    -0.2657,
+    0.9637
+   ],
+   "d": 9.449,
+   "score": 0.00364,
+   "cam_height_units": 9.417,
+   "n_labels": 952,
+   "metres_per_unit_assumed": 3.72
+  },
+  "F6": {
+   "n": [
+    -0.2267,
+    -0.094,
+    0.9694
+   ],
+   "d": 10.088,
+   "score": 0.00268,
+   "cam_height_units": 10.115,
+   "n_labels": 910,
+   "metres_per_unit_assumed": 3.46
+  },
+  "F7": {
+   "n": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "d": 2.0,
+   "score": 1.0,
+   "cam_height_units": 2.217,
+   "n_labels": 32,
+   "metres_per_unit_assumed": 15.79
+  }
+ }
+}

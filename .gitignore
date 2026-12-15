@@ -21,3 +21,7 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+third_party_YOLOX/
+.venv/
+models/*.pth
+outputs/yolox/
