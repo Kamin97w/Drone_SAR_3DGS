@@ -1,0 +1,35 @@
+{
+ "note": "Ground plane n.X=d in each flight's COLMAP frame (units NOT metric). Fitted by tightening GT-label ray clusters (scripts/04_refine_plane.py). metres_per_unit ASSUMES camera height 35 m above ground (paper value); unverified.",
+ "flights": {
+  "F0": {
+   "n": [
+    0.074,
+    -0.059,
+    0.996
+   ],
+   "d": 13.19,
+   "cam_height_units": 13.12,
+   "metres_per_unit_assumed": 2.67
+  },
+  "F1": {
+   "n": [
+    0.019,
+    -0.129,
+    0.991
+   ],
+   "d": 9.52,
+   "cam_height_units": 9.38,
+   "metres_per_unit_assumed": 3.73
+  },
+  "F2": {
+   "n": [
+    -0.016,
+    -0.096,
+    0.995
+   ],
+   "d": 11.04,
+   "cam_height_units": 11.0,
+   "metres_per_unit_assumed": 3.18
+  }
+ }
+}
