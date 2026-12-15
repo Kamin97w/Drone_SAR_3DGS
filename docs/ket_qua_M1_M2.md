@@ -40,9 +40,8 @@ Ngưỡng lấy từ F0-F6. Số đỉnh vượt ngưỡng (đáng lẽ bằng 0
 | F9 (222 khung, 1585 detection) | 4 / 3 | 3 / 2 | 2 / 1 |
 | F11 (413 khung, 17197 detection) | 17 / 33 | 19 / 37 | 29 / 61 |
 
-**M2 chưa giảm được báo nhầm trên F11, mà còn tăng.** Có thể do điểm số của M2 cộng dồn theo số khung,
-F11 có nhiều khung hơn hẳn các scene dùng để chọn ngưỡng nên ngưỡng không chuyển sang được. Cần chuẩn hóa
-điểm theo số ảnh nhìn thấy mỗi ô trước khi kết luận. Chưa làm.
+**Số trên là của điểm M2 thô (cộng log-odds), và ngưỡng chọn trên ảnh lẻ, nên không dùng làm kết luận.**
+Xem phần "Chuẩn hóa điểm M2" bên dưới, đo lại đúng cách: ngưỡng chọn trên ảnh chẵn.
 
 ## Hạn chế cần ghi trong báo cáo
 1. Thang mét chưa xác định (giả định camera cao 35 m cho ra 2.7 đến 3.7 m mỗi đơn vị, kiểm tra bằng kích thước người không nhất quán ở F1).
@@ -72,3 +71,20 @@ lên mặt đất. Sai số vị trí (đơn vị COLMAP, ảnh lẻ, F0-F6, 55 
 - Hằng số delta (Huber) chỉnh trên ảnh chẵn: 0.1 khi bán kính 0.4, 0.05 khi bán kính 1.0.
 - Không dùng điểm tiếp đất ở đáy box như bài gốc: ảnh JKU chụp từ trên xuống nên tâm box hợp lý hơn.
 - Code: src/modules/localize.py, scripts/10_eval_localization.py.
+
+## Chuẩn hóa điểm M2 theo số ảnh nhìn thấy (scripts/11_normalize_m2.py)
+Điểm thô cộng dồn theo số ảnh nhìn thấy mỗi ô, nên scene có nhiều ảnh (F11: 413 ảnh) có điểm cao hơn và ngưỡng từ
+scene khác không dùng được. Thử chia điểm cho số ảnh nhìn thấy (mean = L/N) và cho căn bậc hai (sqrt = L/sqrt(N)).
+Ngưỡng chọn trên ảnh chẵn F0-F6 (F1 tối ưu), đo trên ảnh lẻ; báo nhầm đếm trên F9 và F11 ở 3 độ cao giả định 8/10/12:
+
+| Điểm | AP (lẻ) | Precision | Recall | Báo nhầm F9 (8/10/12) | Báo nhầm F11 (8/10/12) |
+|---|---|---|---|---|---|
+| thô (raw) | 0.908 | 0.98 | 0.84 | 1 / 0 / 0 | 23 / 17 / 20 |
+| mean | 0.718 | 0.71 | 0.64 | 0 / 0 / 0 | 0 / 0 / 2 |
+| **sqrt** | 0.899 | 0.91 | 0.76 | 0 / 0 / 0 | **1 / 0 / 0** |
+
+- Chuẩn hóa `sqrt` giữ gần nguyên AP (0.899 so với 0.908) và đưa báo nhầm trên F11 từ khoảng 20 xuống 0 đến 1.
+  Đổi lại recall giảm (0.76 so với 0.84), vì ngưỡng chuẩn hóa chặt hơn.
+- `mean` làm AP giảm mạnh (0.718): chia hẳn cho số ảnh làm mất lợi thế của việc nhìn thấy nhiều lần.
+- Số báo nhầm ở scene không người phụ thuộc vào giả định mặt đất (pháp tuyến thẳng đứng, camera cao 8-12 đơn vị);
+  kết quả ổn định ở 3 giá trị này.

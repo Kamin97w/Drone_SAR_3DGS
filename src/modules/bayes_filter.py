@@ -53,6 +53,7 @@ class GridFilter:
         self.lo = np.asarray(extent[0], float)
         shape = np.ceil((np.asarray(extent[1]) - self.lo) / cell).astype(int)
         self.L = np.zeros(shape)
+        self.N = np.zeros(shape)          # number of images that saw each cell
         a = self.lo[0] + (np.arange(shape[0]) + .5) * cell
         b = self.lo[1] + (np.arange(shape[1]) + .5) * cell
         A, B = np.meshgrid(a, b, indexing="ij")
@@ -79,8 +80,18 @@ class GridFilter:
                 if nb:
                     delta[k] = w[nb].max()
         self.L.ravel()[idx] += delta
+        self.N.ravel()[idx] += 1
 
-    def peaks(self, min_score: float, size_cells: int = 7) -> tuple[np.ndarray, np.ndarray]:
-        pk = (self.L == maximum_filter(self.L, size=size_cells)) & (self.L > min_score)
+    def score(self, norm: str = "raw") -> np.ndarray:
+        """Per-cell score. raw = summed log-odds (grows with the number of views);
+        mean = L / N; sqrt = L / sqrt(N) (a z-score-like statistic, comparable across flights)."""
+        if norm == "raw":
+            return self.L
+        N = np.maximum(self.N, 1.0)
+        return self.L / (N if norm == "mean" else np.sqrt(N))
+
+    def peaks(self, min_score: float, size_cells: int = 7, norm: str = "raw") -> tuple[np.ndarray, np.ndarray]:
+        S = self.score(norm)
+        pk = (S == maximum_filter(S, size=size_cells)) & (S > min_score) & (self.N > 0)
         ii = np.argwhere(pk)
-        return self.lo + (ii + .5) * self.cell, self.L[pk]
+        return self.lo + (ii + .5) * self.cell, S[pk]
