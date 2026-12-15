@@ -13,7 +13,8 @@ from modules.bayes_filter import GridFilter, LLRModel
 from modules.fusion import Flight, frame_index, fuse_grid, gt_labels, gt_people, match_ap
 from modules.io_detections import load_detections
 
-DET = Path("data/YOLO/results/SARAOS/img/noAHE/SARAOS-img-noAHE_test.json")
+import os
+DET = Path(os.environ.get("DET_JSON", "data/YOLO/results/SARAOS/img/noAHE/SARAOS-img-noAHE_test.json"))
 FLIGHTS = ["F0", "F1", "F2", "F3", "F4", "F5", "F6"]
 R = 0.5
 

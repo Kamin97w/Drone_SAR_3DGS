@@ -88,3 +88,41 @@ Ngưỡng chọn trên ảnh chẵn F0-F6 (F1 tối ưu), đo trên ảnh lẻ; 
 - `mean` làm AP giảm mạnh (0.718): chia hẳn cho số ảnh làm mất lợi thế của việc nhìn thấy nhiều lần.
 - Số báo nhầm ở scene không người phụ thuộc vào giả định mặt đất (pháp tuyến thẳng đứng, camera cao 8-12 đơn vị);
   kết quả ổn định ở 3 giá trị này.
+
+## Thay detector: YOLOX-s huấn luyện trên dữ liệu JKU (scripts/05, 12; exps/yolox_s_sar.py)
+YOLOX-s, một lớp người, ảnh nhiệt 512x512 không AHE, khởi động từ trọng số COCO, 15 epoch, tập TRAIN của JKU
+(F8, F10, O1-O5: 26 633 ảnh, 68 744 box). Chọn checkpoint theo AP50:95 trên tập valid O6 (epoch 12). Chạy suy luận trên
+đúng 3016 ảnh TEST không AHE như JSON của JKU, ngưỡng confidence 0.0001, NMS 0.45; ra 190 683 box (YOLOv3-SPP: 72 474).
+Cùng giao thức train/valid/test như JKU, nên so sánh hai detector là công bằng. Mô hình trọng số M2 và ngưỡng được học lại
+trên ảnh chẵn cho từng detector.
+
+Tập valid O6 (đo theo IoU, không phải theo vị trí trên mặt đất): AP50 0.987, AP50:95 0.54.
+
+AP sau fusion trên ảnh lẻ F0-F6 (cùng quy trình đánh giá như trên):
+
+| Scene | YOLOv3-SPP M1 | YOLOv3-SPP M2 | YOLOX M1 | **YOLOX M2** |
+|---|---|---|---|---|
+| F0 | 1.000 | 1.000 | 1.000 | 1.000 |
+| F1 | 1.000 | 1.000 | 1.000 | 1.000 |
+| F2 | 0.900 | 1.000 | 0.800 | 0.900 |
+| F3 | 0.833 | 0.853 | 0.667 | **1.000** |
+| F4 | 0.433 | 0.505 | 0.500 | **0.840** |
+| F5 | 0.900 | 1.000 | 0.900 | 1.000 |
+| F6 | 0.800 | 1.000 | 0.900 | 1.000 |
+| **Trung bình** | 0.838 | 0.908 | 0.824 | **0.963** |
+
+Điểm vận hành (điểm chuẩn hóa raw, ngưỡng chọn trên ảnh chẵn, đo trên ảnh lẻ) và báo nhầm trên F9, F11:
+
+| | AP | Precision | Recall | Báo nhầm F9 | Báo nhầm F11 |
+|---|---|---|---|---|---|
+| YOLOv3-SPP, raw | 0.908 | 0.98 | 0.84 | 0 đến 1 | 17 đến 23 |
+| YOLOv3-SPP, sqrt | 0.899 | 0.91 | 0.76 | 0 | 0 đến 1 |
+| YOLOX, raw | 0.963 | 1.00 | 0.93 | 0 | 0 đến 1 |
+| YOLOX, sqrt | 0.953 | 0.96 | 0.95 | 0 đến 1 | 0 đến 1 |
+
+- Cải thiện đến từ **bộ lọc Bayes M2**, không đến từ M1: M1 với YOLOX (0.824) không hơn M1 với YOLOv3-SPP (0.838).
+  YOLOX cho nhiều box điểm thấp hơn; cộng confidence thô (M1) bị nhiễu, còn M2 học được trọng số theo confidence nên khai thác tốt.
+- Đo từng ảnh riêng, YOLOX không vượt trội (F0 0.16, F1 0.42, F2 0.42, F3 0.25, F4 0.16, F5 0.54, F6 0.59, lẫn lộn so với YOLOv3-SPP).
+  Đừng kết luận YOLOX là detector tốt hơn nói chung; chỉ kết luận được là phối hợp với M2 nó cho kết quả fusion tốt hơn.
+- Một lần huấn luyện, một hạt giống ngẫu nhiên; mỗi scene chỉ có 3 đến 10 người, nên chưa có khoảng tin cậy.
+- Giả định F9 và F11 như trước: pháp tuyến thẳng đứng, camera cao 8-12 đơn vị.

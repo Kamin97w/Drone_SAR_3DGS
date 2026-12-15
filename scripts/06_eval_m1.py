@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from modules.fusion import Flight, fuse_grid, gt_labels, gt_people, match_ap, frame_index
 from modules.io_detections import load_detections
 
-DET = Path("data/YOLO/results/SARAOS/img/noAHE/SARAOS-img-noAHE_test.json")
+import os
+DET = Path(os.environ.get("DET_JSON", "data/YOLO/results/SARAOS/img/noAHE/SARAOS-img-noAHE_test.json"))
 R = 0.5
 HELD_OUT = "--held-out" in sys.argv   # plane fitted on even frames, evaluated on odd frames
 NAMES = [a for a in sys.argv[1:] if not a.startswith("--")]
