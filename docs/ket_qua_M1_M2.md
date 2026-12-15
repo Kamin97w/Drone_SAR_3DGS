@@ -50,3 +50,25 @@ F11 có nhiều khung hơn hẳn các scene dùng để chọn ngưỡng nên ng
 3. Mặt đất của F3 nghiêng khoảng 38°, chưa kiểm tra xem do địa hình hay do hiệu chỉnh.
 4. Hệ số trọng số của M2 không đơn điệu theo confidence (ô 0.6-1.0 thấp hơn ô 0.3-0.6).
 5. Scene validation O6 không có detection JKU ảnh đơn, nên tham số được chỉnh trên ảnh chẵn của F0-F6 thay vì O6.
+
+## M3: tinh chỉnh vị trí bằng Huber-IRLS (tham khảo Bai & Zhu 2026, trong Code.rar)
+Mỗi đỉnh M2 đã khớp với một người thật được tinh chỉnh từ các tia của những detection quanh nó: tìm điểm gần
+nhất tới các tia theo bình phương tối thiểu có trọng số Huber, trọng số tia q = |r.n| / khoảng cách chéo, rồi chiếu
+lên mặt đất. Sai số vị trí (đơn vị COLMAP, ảnh lẻ, F0-F6, 55 người đã khớp; nhân khoảng 3.3 để ra mét theo giả định 35 m):
+
+| Phương pháp | Gom detection trong bán kính 0.4 (median / p90) | Bán kính 1.0, nhiều ngoại lai (median / p90) |
+|---|---|---|
+| Từng detection riêng lẻ | 0.160 / 0.313 | 0.396 / 0.942 |
+| Đỉnh lưới M2 | 0.090 / 0.156 | 0.090 / 0.156 |
+| Trung bình nhóm | 0.049 / 0.108 | 0.149 / 0.308 |
+| Bình phương tối thiểu L2 | 0.053 / 0.107 | 0.175 / 0.360 |
+| **Huber-IRLS** | 0.052 / 0.102 | **0.113 / 0.267** |
+
+- Gộp nhiều ảnh giảm sai số vị trí khoảng 3 lần so với từng detection riêng lẻ.
+- Khi nhóm sạch (bán kính 0.4), Huber-IRLS **không** tốt hơn trung bình nhóm hay L2 một cách rõ ràng (0.052 so với 0.049).
+  Lưu ý "người thật" cũng được định nghĩa là trung bình điểm nhãn trên cùng mặt đất, nên thiên về phép trung bình.
+- Khi nhóm lẫn ngoại lai (bán kính 1.0), Huber-IRLS tốt hơn rõ so với trung bình và L2 (0.113 so với 0.149 và 0.175).
+  Giá trị của nó là độ bền khi gom nhóm chưa hoàn hảo, không phải độ chính xác tuyệt đối trên nhóm sạch.
+- Hằng số delta (Huber) chỉnh trên ảnh chẵn: 0.1 khi bán kính 0.4, 0.05 khi bán kính 1.0.
+- Không dùng điểm tiếp đất ở đáy box như bài gốc: ảnh JKU chụp từ trên xuống nên tâm box hợp lý hơn.
+- Code: src/modules/localize.py, scripts/10_eval_localization.py.
