@@ -1,0 +1,3 @@
+ground-contact pixel: centre vs bottom-centre (y + h/2). Labels are centre-annotated, so this mainly measures the bias.
+centre   mean M2 AP 0.963 | peak error median 0.072 p90 0.117 (n=54)
+bottom   mean M2 AP 0.976 | peak error median 0.256 p90 0.390 (n=55)

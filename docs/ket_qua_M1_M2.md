@@ -126,3 +126,48 @@ AP sau fusion trên ảnh lẻ F0-F6 (cùng quy trình đánh giá như trên):
   Đừng kết luận YOLOX là detector tốt hơn nói chung; chỉ kết luận được là phối hợp với M2 nó cho kết quả fusion tốt hơn.
 - Một lần huấn luyện, một hạt giống ngẫu nhiên; mỗi scene chỉ có 3 đến 10 người, nên chưa có khoảng tin cậy.
 - Giả định F9 và F11 như trước: pháp tuyến thẳng đứng, camera cao 8-12 đơn vị.
+
+## Thí nghiệm bổ sung (YOLOX-s, ảnh lẻ F0–F6, tham số chọn trên ảnh chẵn)
+
+Script: `scripts/13_extra_experiments.py`, log trong `outputs/extra/`. Đơn vị là đơn vị COLMAP (không phải mét).
+
+**A. AP theo số ảnh N (đường cong AP(N))** — N ảnh lấy ngẫu nhiên (4 lần/scene), gộp 7 scene.
+
+| N | 1 | 2 | 3 | 5 | 8 | 12 | 20 | 32 | 50 | 79 | 158 (hết) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| M1 | 0.26 | 0.40 | 0.36 | 0.51 | 0.57 | 0.67 | 0.63 | 0.74 | 0.76 | 0.80 | 0.82 |
+| M2 | 0.21 | 0.30 | 0.31 | 0.49 | 0.58 | 0.75 | 0.80 | 0.90 | 0.93 | 0.97 | 0.96 |
+
+Khớp AP(N)=aN/(b+N): M1 a=0.80, b=2.7; M2 a=1.03, b=5.5. M2 **kém M1 khi N ≤ 5** (ít ảnh thì bộ lọc chưa kịp tích lũy bằng chứng), và **hơn rõ từ N ≈ 12 trở đi**. Không so trực tiếp với con số AP(N) của JKU vì khác độ đo (AP ở đây là AP trên vị trí mặt đất của từng người, không phải IoU trên ảnh).
+
+**B. Tâm box so với đáy box** (điểm chạm đất): AP M2 0.963 (tâm) và 0.976 (đáy), chênh lệch nằm trong nhiễu (55 người). Sai số vị trí đỉnh: trung vị 0.072 (tâm) so với 0.256 (đáy), p90 0.117 và 0.390. Lưu ý: nhãn gốc được đánh dấu ở tâm người nên so với nhãn thì tâm có lợi sẵn; kết quả cho thấy chọn đáy gây lệch hệ thống ≈ 0.18 đơn vị (khoảng 0.6 m nếu 1 đơn vị ≈ 3.3 m), phù hợp với ảnh nhìn thẳng từ trên xuống.
+
+**C. Thêm confidence vào trọng số của Huber (M3)**
+
+| Bán kính nhóm | Trọng số | Trung vị | p90 |
+|---|---|---|---|
+| 0.4 (nhóm sạch) | q (bài báo) | 0.039 | 0.076 |
+| | q × conf | 0.046 | 0.074 |
+| | trung bình thường | 0.042 | 0.069 |
+| 1.0 (lẫn nhiễu) | q (bài báo) | 0.113 | 0.270 |
+| | q × conf | 0.061 | 0.526 |
+| | q × √conf | 0.065 | 0.467 |
+| | trung bình thường | 0.120 | 0.252 |
+
+Nhóm sạch: không khác biệt. Nhóm lẫn nhiễu: confidence **giảm sai số trung vị khoảng một nửa** nhưng **làm đuôi (p90) xấu đi gấp đôi** — lợi ích không rõ ràng, không nên tuyên bố là cải thiện chung. 54 người, một lần chạy.
+
+**D. Thời gian** (RTX 4050 Laptop, i5-13450HX): YOLOX-s fp16 batch 1 gồm NMS 13.9 ms/ảnh (≈72 FPS, ảnh đã nằm trong bộ nhớ); M2 3.9 ms/ảnh (F2, 8179 detection trên 130 ảnh); M3 0.33 ms/người.
+
+**E. Nhiễu vị trí camera** (σ cộng vào tâm camera, đơn vị COLMAP; "cm" chỉ đúng nếu giả định 35 m):
+
+| σ (đơn vị) | ≈ cm | AP M2 | Huber trung vị | Huber p90 | mean trung vị |
+|---|---|---|---|---|---|
+| 0 | 0 | 0.963 | 0.039 | 0.076 | 0.042 |
+| 0.03 | 10 | 0.938 | 0.038 | 0.080 | 0.044 |
+| 0.06 | 20 | 0.934 | 0.046 | 0.103 | 0.050 |
+| 0.09 | 30 | 0.953 | 0.057 | 0.121 | 0.057 |
+| 0.15 | 50 | 0.962 | 0.072 | 0.162 | 0.080 |
+
+AP gần như không đổi (dao động trong nhiễu). Sai số vị trí tăng đều theo σ, và Huber tốt hơn trung bình thường một chút khi nhiễu lớn (0.072 so với 0.080). Chỉ một hạt giống ngẫu nhiên.
+
+**Về mét và DEM.** Bộ dữ liệu công khai trên Zenodo (RAW_lowresRGB, RAW_highresRGB, YOLO) không có DEM và không có pose theo mét. Đã thử lấy tỉ lệ mét từ quỹ đạo GPS trong `SARAOS.kml`: không dùng được (không có mốc thời gian, gồm cả lúc cất cánh; kích thước vùng bay suy ra dao động từ 0.5 m đến 67 m cho cùng một kiểu bay). Do đó mọi số mét trong tài liệu vẫn là giả định camera cao 35 m.

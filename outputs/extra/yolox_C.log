@@ -1,0 +1,14 @@
+
+group radius 0.4  (odd frames, delta tuned on even frames)
+weight           delta    n   median      p90
+q (as paper)      0.05   54    0.039    0.076
+q x conf          0.40   54    0.046    0.074
+q x sqrt(conf)    0.40   54    0.041    0.073
+plain mean               54    0.042    0.069
+
+group radius 1.0  (odd frames, delta tuned on even frames)
+weight           delta    n   median      p90
+q (as paper)      0.05   54    0.113    0.270
+q x conf          0.05   54    0.061    0.526
+q x sqrt(conf)    0.05   54    0.065    0.467
+plain mean               54    0.120    0.252
