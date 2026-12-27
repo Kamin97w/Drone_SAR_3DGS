@@ -1,0 +1,24 @@
+F0 done
+F1 done
+F2 done
+F3 done
+F4 done
+F5 done
+F6 done
+
+Detections: data/YOLO/results/SARAOS/img/noAHE/SARAOS-img-noAHE_test.json
+LEAVE-ONE-FLIGHT-OUT (odd frames of the held-out flight)
+flight people   M1 AP   M2 AP  TP  FP    thr   AP 80% frames (mean¡Àsd)
+F0          3   1.000   1.000   3   8   2.02            1.000 ¡À 0.000
+F1         10   1.000   1.000  10   0   2.81            1.000 ¡À 0.000
+F2         10   0.900   1.000   7   0   2.86            0.920 ¡À 0.037
+F3          6   0.833   0.840   1   0   2.78            0.845 ¡À 0.062
+F4          6   0.433   0.507   1   1   2.82            0.637 ¡À 0.121
+F5         10   0.900   1.000   9   0   2.48            1.000 ¡À 0.000
+F6         10   0.800   1.000  10   0   2.39            1.000 ¡À 0.000
+
+mean AP  M1 0.838 (bootstrap over scenes 95%: [0.686, 0.948])
+mean AP  M2 0.907 (bootstrap over scenes 95%: [0.766, 1.0])
+mean AP M2 over 20 random 80%-frame subsets: 0.915 ¡À 0.022
+pooled operating point: TP 41, FP 9, persons 55
+  precision 0.820 (Wilson 95%: 0.692-0.902)   recall 0.745 (Wilson 95%: 0.617-0.842)

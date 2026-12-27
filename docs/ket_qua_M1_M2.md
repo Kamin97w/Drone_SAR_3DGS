@@ -171,3 +171,25 @@ Nhóm sạch: không khác biệt. Nhóm lẫn nhiễu: confidence **giảm sai 
 AP gần như không đổi (dao động trong nhiễu). Sai số vị trí tăng đều theo σ, và Huber tốt hơn trung bình thường một chút khi nhiễu lớn (0.072 so với 0.080). Chỉ một hạt giống ngẫu nhiên.
 
 **Về mét và DEM.** Bộ dữ liệu công khai trên Zenodo (RAW_lowresRGB, RAW_highresRGB, YOLO) không có DEM và không có pose theo mét. Đã thử lấy tỉ lệ mét từ quỹ đạo GPS trong `SARAOS.kml`: không dùng được (không có mốc thời gian, gồm cả lúc cất cánh; kích thước vùng bay suy ra dao động từ 0.5 m đến 67 m cho cùng một kiểu bay). Do đó mọi số mét trong tài liệu vẫn là giả định camera cao 35 m.
+
+## Đánh giá chặt hơn: bỏ một chuyến bay ra ngoài + khoảng tin cậy (scripts/15_robust_eval.py)
+
+Trước đây tham số học trên ảnh chẵn và thử trên ảnh lẻ **của cùng chuyến bay**; hai tập này có chung những người giống nhau nên có thể hơi lạc quan. Ở đây, với mỗi chuyến bay H trong F0–F6: mô hình trọng số (LLR) và ngưỡng điểm chỉ học trên **6 chuyến còn lại**, rồi thử trên ảnh lẻ của H. (beta, rho cố định theo giá trị đã chọn trước đó; mặt đất của H vẫn hiệu chỉnh từ nhãn của chính H, xem hạn chế.) Log: `outputs/extra/robust_*.log`.
+
+| Scene | Số người | YOLOX M1 | **YOLOX M2** | YOLOv3 M1 | YOLOv3 M2 |
+|---|---|---|---|---|---|
+| F0 | 3 | 1.000 | 1.000 | 1.000 | 1.000 |
+| F1 | 10 | 1.000 | 1.000 | 1.000 | 1.000 |
+| F2 | 10 | 0.800 | 0.900 | 0.900 | 1.000 |
+| F3 | 6 | 0.667 | 1.000 | 0.833 | 0.840 |
+| F4 | 6 | 0.500 | 0.843 | 0.433 | 0.507 |
+| F5 | 10 | 0.900 | 1.000 | 0.900 | 1.000 |
+| F6 | 10 | 0.900 | 1.000 | 0.800 | 1.000 |
+| **Trung bình** | | 0.824 | **0.963** | 0.838 | 0.907 |
+| Khoảng tin cậy 95% (bootstrap theo scene) | | 0.69–0.94 | **0.92–1.00** | 0.69–0.95 | 0.77–1.00 |
+
+- Bỏ một chuyến bay ra ngoài **không làm thay đổi kết quả** (YOLOX M2 vẫn 0.963; YOLOv3 M2 0.907 so với 0.908). Trọng số confidence học được ổn định giữa các chuyến bay.
+- Chọn ngẫu nhiên 80% số ảnh, lặp 20 lần: AP trung bình M2 YOLOX 0.961 ± 0.010 (YOLOv3: 0.915 ± 0.022). Kết quả không phụ thuộc vào một tập ảnh cụ thể.
+- Điểm vận hành (ngưỡng học trên 6 chuyến còn lại, điểm chuẩn hóa sqrt, gộp 55 người): YOLOX TP 50, FP 2 → precision 0.96 (Wilson 95%: 0.87–0.99), recall 0.91 (0.80–0.96). YOLOv3: TP 41, FP 9 → precision 0.82 (0.69–0.90), recall 0.74 (0.62–0.84).
+- **Khác biệt YOLOX và YOLOv3 sau M2 chưa đủ để khẳng định chắc chắn:** các khoảng tin cậy chồng lên nhau. Ghép theo scene: YOLOX hơn ở 2 scene (F3, F4), kém ở 1 (F2), hòa ở 4. Lợi thế tập trung ở hai scene khó (F3, F4); ở điểm vận hành thì YOLOX tốt hơn rõ (precision 0.96 so với 0.82, recall 0.91 so với 0.74).
+- Điều không thay đổi được: chỉ 7 scene, 55 người, một lần huấn luyện YOLOX (chưa lặp nhiều seed), mặt đất vẫn hiệu chỉnh từ nhãn (khi triển khai thật cần DEM hoặc phương pháp khác), đơn vị chưa phải mét.
