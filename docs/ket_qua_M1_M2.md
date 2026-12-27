@@ -213,3 +213,37 @@ Sai số trung vị / p90 (conf ≥ 0.0001, tức giữ toàn bộ detection):
 - Khi cổng rộng (nhiễu và người lân cận lọt vào), Huber-IRLS **tốt hơn L2** (0.107 so với 0.139 ở gate 1.0) nhưng **không tốt hơn lấy trung vị đơn giản** (0.078), vì điểm khởi tạo bằng trung vị đã là phần bền vững nhất. Với conf ≥ 0.05, gate 1.0: Huber (δ=0.1) 0.062 so với trung vị 0.058, trung bình 0.138, L2 0.149: Huber bền hơn trung bình và L2 nhưng chỉ ngang trung vị.
 - δ=3 m của kế hoạch tương ứng khoảng 0.9 đơn vị ở thang này, lớn đến mức Huber gần như thành L2; δ nhỏ (0.05 đến 0.1) mới có tác dụng. Con số này phụ thuộc giả định thang mét.
 - Huber-IRLS cần có sẵn nhóm tia của đúng một người; nó không quyết định có người hay không, cũng không tách được người đứng gần nhau (gate 2.0 mọi phương pháp đều kém). Đó là phần M2 làm không cần nhãn.
+
+## Đánh giá theo kế hoạch Chuyên đề (scripts/17_plan_eval.py)
+
+Theo `Tong_quan.md` / `process.md`: tập test F2, F3, F6 (26 người) và F9 (rừng trống), YOLOX-s, Huber-IRLS tách trục Z, từng người một ("single-target episodes"). **Khác với kế hoạch:** không có DEM nên mặt đất là mặt phẳng tìm từ nhãn (ảnh chẵn), khoảng cách tính bằng đơn vị COLMAP (không phải mét), chỉ dùng ảnh lẻ, δ chỉnh trên chuyến validation F1 (F8 không có detection). YOLOX huấn luyện trên tập TRAIN của JKU (F8, F10, O1–O5), không phải F0, F4, F5, F10, F11 như kế hoạch, nhưng F2, F3, F6, F9 chưa từng được thấy khi huấn luyện. Log: `outputs/extra/plan_eval_yolox.log`.
+
+**TN1: phát hiện 2D trên ảnh đơn** (conf ≥ 0.2, IoU ≥ 0.2, mọi khung của chuyến bay)
+
+| Chuyến | Hộp nhãn | TP | FP | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|
+| F2 | 2203 | 422 | 33 | 0.927 | 0.192 | 0.318 |
+| F3 | 1682 | 182 | 42 | 0.812 | 0.108 | 0.191 |
+| F6 | 1816 | 664 | 29 | 0.958 | 0.366 | 0.529 |
+| F9 (không người) | 0 | 0 | 1 | | | |
+
+Precision cao, recall thấp: nhìn ảnh nhiệt đơn dưới tán rừng, phần lớn người bị che. Đây chính là lý do cần gộp nhiều ảnh.
+
+**TN2: sai số định vị XY** (đơn vị COLMAP; 26 người; ảnh lẻ). Mức A = chỉ giữ detection khớp hộp nhãn của người đó (cận trên). Mức B = mọi detection trong bán kính 1.0 quanh người, bỏ những detection khớp người khác, **giữ nguyên nhiễu**.
+
+| Phương pháp | Mức A: trung bình / P95 | Mức B: trung bình / P95 |
+|---|---|---|
+| Detection conf cao nhất (một khung) | 0.048 / 0.093 | 0.048 / 0.093 |
+| Trung bình các điểm chạm đất | 0.028 / 0.057 | 0.075 / 0.163 |
+| L2 đa tia | 0.030 / 0.066 | 0.097 / 0.225 |
+| Huber-IRLS + mặt phẳng (δ=0.3, trọng số q) | 0.029 / 0.067 | 0.081 / 0.184 |
+| Trung bình có trọng số conf | 0.035 / 0.074 | 0.046 / 0.102 |
+| **Huber-IRLS, trọng số q × conf (δ=0.9)** | 0.034 / 0.067 | **0.044 / 0.089** |
+
+- Mức A (sạch): gộp nhiều ảnh giảm sai số khoảng 40% so với một khung (0.048 xuống 0.028); Huber, trung bình và L2 gần như bằng nhau.
+- Mức B (có nhiễu): **gộp mọi tia tệ hơn chỉ lấy detection conf cao nhất** (0.075 đến 0.097 so với 0.048). Huber-IRLS với trọng số q của bài báo (0.081) tốt hơn L2 (0.097) nhưng vẫn kém. Thêm **confidence vào trọng số** (giả thuyết số 3 trong `process.md`) kéo sai số xuống 0.044, nhỉnh hơn cả một khung (RMSE 0.052 so với 0.057, P95 0.089 so với 0.093). Lưu ý kết quả này chỉ trên 26 người, δ chỉnh trên F1 (10 người), và kết quả ở `scripts/10` (trọng số conf làm p90 xấu đi) có thiết lập khác nên không mâu thuẫn trực tiếp.
+- Sai số tái chiếu 2D (pixel) 7.3 (mức A) và 28 (mức B): mức B chứa nhiều detection nhiễu nên các tia không cùng đi qua một điểm.
+
+**TN3: nhiễu vị trí camera σ** (mức B; σ tính bằng đơn vị COLMAP, "cm" chỉ đúng nếu giả định 35 m): với σ đến 0.06 (≈ 20 cm) Huber × conf giữ sai số trung bình 0.043 đến 0.047, ổn định. Tại σ = 0.09 (≈ 30 cm) lợi thế biến mất (trung bình 0.094, P95 0.278, kém hơn các phương pháp còn lại về P95) và tại σ = 0.15 (≈ 50 cm) Huber × conf (0.104) chỉ còn ngang Huber và L2 (0.113 và 0.114), trung bình nhóm thì vẫn 0.088. Một hạt giống ngẫu nhiên.
+
+**TN4: thời gian** đã đo ở phần thí nghiệm bổ sung: YOLOX-s fp16 13.9 ms/ảnh (≈ 72 FPS), Huber-IRLS 0.33 ms/người.
