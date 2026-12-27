@@ -247,3 +247,21 @@ Precision cao, recall thấp: nhìn ảnh nhiệt đơn dưới tán rừng, ph�
 **TN3: nhiễu vị trí camera σ** (mức B; σ tính bằng đơn vị COLMAP, "cm" chỉ đúng nếu giả định 35 m): với σ đến 0.06 (≈ 20 cm) Huber × conf giữ sai số trung bình 0.043 đến 0.047, ổn định. Tại σ = 0.09 (≈ 30 cm) lợi thế biến mất (trung bình 0.094, P95 0.278, kém hơn các phương pháp còn lại về P95) và tại σ = 0.15 (≈ 50 cm) Huber × conf (0.104) chỉ còn ngang Huber và L2 (0.113 và 0.114), trung bình nhóm thì vẫn 0.088. Một hạt giống ngẫu nhiên.
 
 **TN4: thời gian** đã đo ở phần thí nghiệm bổ sung: YOLOX-s fp16 13.9 ms/ảnh (≈ 72 FPS), Huber-IRLS 0.33 ms/người.
+
+## DEM và thang mét (scripts/18_dem_scale.py)
+
+DEM công khai có sẵn: **BEV ALS DTM 1 m, toàn nước Áo, giấy phép CC-BY 4.0** (https://data.bev.gv.at/download/ALS/DTM/20240915/ALS_DTM_CRS3035RES50000mN2800000E4600000.tif, ô 50 km × 50 km nặng 10 GB, nhưng server cho đọc từng đoạn nên chỉ tải cửa sổ 800 m quanh khu bay; lưu ở `data/dem/`, nằm ngoài git). Toàn bộ F1–F11 nằm trong khu 48.333°N, 14.3305°E; F0 ở 48.421°N, 14.303°E; cùng ô lưới.
+
+Dùng DEM cùng độ cao GPS trong KML để ước lượng độ cao camera so với mặt đất ngay bên dưới (H1: độ cao tính từ điểm cất cánh; H2: độ cao đã là so với mặt đất), rồi chia cho độ cao camera tính bằng đơn vị COLMAP:
+
+| Chuyến | Địa hình trong khu bay | Độ cao camera so với đất (H1, mét) | Mét mỗi đơn vị (H1) | (H2) | (giả định 35 m) |
+|---|---|---|---|---|---|
+| F0 | 766–781 m | 64.5 | 4.92 | 3.68 | 2.67 |
+| F1 | 321–323 | 41.2 | 4.39 | 4.25 | 3.73 |
+| F2 | 315–324 | 39.6 | 3.60 | 3.40 | 3.18 |
+| F3 | 317–322 | 38.6 | 3.88 | 3.91 | 3.52 |
+| F4 | 318–322 | 43.2 | 4.14 | 3.76 | 3.35 |
+| F5 | 323–326 | 34.9 | 3.71 | 3.95 | 3.72 |
+| F6 | 323–326 | 36.4 | 3.60 | 3.78 | 3.46 |
+
+Thang mét ước lượng khoảng **3.6 đến 4.4 mét mỗi đơn vị** (F1 đến F6), cao hơn 10–20% so với giả định 35 m (3.2 đến 3.7). Độ không chắc chắn còn khoảng ±10% (không rõ độ cao GPS tính từ đâu; F0 lệch nhiều, 3.7 đến 4.9). **Chưa thay thế được tọa độ mét thật:** muốn tia giao DEM trong hệ ENU cần vị trí camera đã quy chiếu theo mét/địa lý (poses.json), mà dữ liệu công khai không có.
