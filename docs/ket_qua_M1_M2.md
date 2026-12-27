@@ -193,3 +193,23 @@ Trước đây tham số học trên ảnh chẵn và thử trên ảnh lẻ **c
 - Điểm vận hành (ngưỡng học trên 6 chuyến còn lại, điểm chuẩn hóa sqrt, gộp 55 người): YOLOX TP 50, FP 2 → precision 0.96 (Wilson 95%: 0.87–0.99), recall 0.91 (0.80–0.96). YOLOv3: TP 41, FP 9 → precision 0.82 (0.69–0.90), recall 0.74 (0.62–0.84).
 - **Khác biệt YOLOX và YOLOv3 sau M2 chưa đủ để khẳng định chắc chắn:** các khoảng tin cậy chồng lên nhau. Ghép theo scene: YOLOX hơn ở 2 scene (F3, F4), kém ở 1 (F2), hòa ở 4. Lợi thế tập trung ở hai scene khó (F3, F4); ở điểm vận hành thì YOLOX tốt hơn rõ (precision 0.96 so với 0.82, recall 0.91 so với 0.74).
 - Điều không thay đổi được: chỉ 7 scene, 55 người, một lần huấn luyện YOLOX (chưa lặp nhiều seed), mặt đất vẫn hiệu chỉnh từ nhãn (khi triển khai thật cần DEM hoặc phương pháp khác), đơn vị chưa phải mét.
+
+## Huber-IRLS làm bước gom chính ("single-target episodes", scripts/16_single_target_episodes.py)
+
+Mô phỏng cách gom trong kế hoạch Chuyên đề: với mỗi người thật, lấy **mọi** detection (kể cả nhiễu) có điểm chạm đất cách người đó dưới `gate`, rồi định vị bằng từng phương pháp; không có M2 hỗ trợ. YOLOX, 55 người, ảnh lẻ, δ chọn trên ảnh chẵn, sai số theo đơn vị COLMAP (nhân 3.3 để ra mét nếu giả định 35 m đúng). Dùng nhãn để đặt tâm cổng nên đây là phép thử "oracle" (cận trên), không phải pipeline thật. Log: `outputs/extra/episodes_yolox.log`.
+
+Sai số trung vị / p90 (conf ≥ 0.0001, tức giữ toàn bộ detection):
+
+| Phương pháp | gate 0.5 | gate 1.0 | gate 2.0 |
+|---|---|---|---|
+| Detection conf cao nhất | 0.056 / 0.103 | 0.071 / 0.924 | 1.152 / 1.830 |
+| Trung vị điểm chạm đất (điểm khởi tạo) | 0.036 / 0.061 | **0.078 / 0.189** | **0.312 / 0.664** |
+| Trung bình điểm chạm đất | 0.037 / 0.072 | 0.100 / 0.199 | 0.322 / 0.520 |
+| L2 đa tia | 0.044 / 0.080 | 0.139 / 0.246 | 0.533 / 0.774 |
+| Huber-IRLS (δ chọn trên ảnh chẵn) | 0.041 / 0.086 | 0.107 / 0.207 | 0.578 / 0.896 |
+| Huber-IRLS (δ theo kế hoạch ≈ 3 m ≈ 0.9 đơn vị) | 0.041 / 0.086 | 0.147 / 0.259 | 0.602 / 0.861 |
+
+- Khi cổng chặt (0.5), mọi phương pháp gần như bằng nhau (0.04 đến 0.056); Huber-IRLS không tốt hơn trung vị hay trung bình.
+- Khi cổng rộng (nhiễu và người lân cận lọt vào), Huber-IRLS **tốt hơn L2** (0.107 so với 0.139 ở gate 1.0) nhưng **không tốt hơn lấy trung vị đơn giản** (0.078), vì điểm khởi tạo bằng trung vị đã là phần bền vững nhất. Với conf ≥ 0.05, gate 1.0: Huber (δ=0.1) 0.062 so với trung vị 0.058, trung bình 0.138, L2 0.149: Huber bền hơn trung bình và L2 nhưng chỉ ngang trung vị.
+- δ=3 m của kế hoạch tương ứng khoảng 0.9 đơn vị ở thang này, lớn đến mức Huber gần như thành L2; δ nhỏ (0.05 đến 0.1) mới có tác dụng. Con số này phụ thuộc giả định thang mét.
+- Huber-IRLS cần có sẵn nhóm tia của đúng một người; nó không quyết định có người hay không, cũng không tách được người đứng gần nhau (gate 2.0 mọi phương pháp đều kém). Đó là phần M2 làm không cần nhãn.

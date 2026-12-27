@@ -1,0 +1,56 @@
+Detections: outputs/yolox/yolox_test_noAHE.json
+position error (COLMAP units; x~3.3 = metres under the 35 m assumption); held-out odd frames
+
+conf >= 0.0001, gate 0.5: episodes 55/55 (fewer than 3 rays: 0); delta tuned on even = 0.9
+  estimator                   median     p90     max
+  best single frame            0.056   0.103   0.450
+  median of ground hits        0.036   0.061   0.154
+  mean of ground hits          0.037   0.072   0.108
+  L2 multi-ray                 0.044   0.080   0.118
+  Huber-IRLS (delta 0.9)       0.041   0.086   0.114
+  Huber-IRLS (plan: delta 0.9)   0.041   0.086   0.114
+
+conf >= 0.0001, gate 1.0: episodes 55/55 (fewer than 3 rays: 0); delta tuned on even = 0.05
+  estimator                   median     p90     max
+  best single frame            0.071   0.924   0.984
+  median of ground hits        0.078   0.189   0.415
+  mean of ground hits          0.100   0.199   0.298
+  L2 multi-ray                 0.139   0.246   0.436
+  Huber-IRLS (delta 0.05)      0.107   0.207   0.406
+  Huber-IRLS (plan: delta 0.9)   0.147   0.259   0.440
+
+conf >= 0.0001, gate 2.0: episodes 55/55 (fewer than 3 rays: 0); delta tuned on even = 0.05
+  estimator                   median     p90     max
+  best single frame            1.152   1.830   1.995
+  median of ground hits        0.312   0.664   0.950
+  mean of ground hits          0.322   0.520   0.662
+  L2 multi-ray                 0.533   0.774   0.892
+  Huber-IRLS (delta 0.05)      0.578   0.896   1.086
+  Huber-IRLS (plan: delta 0.9)   0.602   0.861   1.014
+
+conf >= 0.05, gate 0.5: episodes 54/55 (fewer than 3 rays: 1); delta tuned on even = 0.3
+  estimator                   median     p90     max
+  best single frame            0.055   0.094   0.224
+  median of ground hits        0.040   0.068   0.091
+  mean of ground hits          0.040   0.070   0.083
+  L2 multi-ray                 0.043   0.075   0.105
+  Huber-IRLS (delta 0.3)       0.045   0.079   0.106
+  Huber-IRLS (plan: delta 0.9)   0.045   0.079   0.106
+
+conf >= 0.05, gate 1.0: episodes 54/55 (fewer than 3 rays: 1); delta tuned on even = 0.1
+  estimator                   median     p90     max
+  best single frame            0.069   0.912   0.983
+  median of ground hits        0.058   0.600   0.835
+  mean of ground hits          0.138   0.420   0.599
+  L2 multi-ray                 0.149   0.449   0.842
+  Huber-IRLS (delta 0.1)       0.062   0.482   0.776
+  Huber-IRLS (plan: delta 0.9)   0.151   0.453   0.841
+
+conf >= 0.05, gate 2.0: episodes 55/55 (fewer than 3 rays: 0); delta tuned on even = 0.1
+  estimator                   median     p90     max
+  best single frame            1.152   1.830   1.995
+  median of ground hits        0.574   1.144   1.827
+  mean of ground hits          0.641   1.041   1.405
+  L2 multi-ray                 0.650   1.056   1.485
+  Huber-IRLS (delta 0.1)       0.709   1.329   1.817
+  Huber-IRLS (plan: delta 0.9)   0.692   1.171   1.638
