@@ -282,3 +282,31 @@ Thang mét ước lượng khoảng **3.6 đến 4.4 mét mỗi đơn vị** (F1
 | F6 | 3.29 | 0.24 | 3.60 | −9% |
 
 Hai ước lượng độc lập (hình dạng đường bay, và độ cao bay) cho kết quả cùng bậc **3.3 đến 4.4 mét mỗi đơn vị**, lệch nhau dưới 12% ở 5/6 chuyến (F1 lệch 25%). Ghép hình dạng có nghiệm thứ hai kém hơn khoảng 1.3 đến 2 lần (đường bay dạng lưới có thể gần đối xứng), nên chưa phải nghiệm duy nhất chắc chắn. Kết luận: có thể báo **thang mét xấp xỉ, sai số khoảng ±15%**; **chưa có pose chuẩn theo mét** (ENU) nên chưa làm được phần tia giao DEM chính xác. Kết quả: `outputs/georegister.json`.
+
+## Kết quả quy ra mét (xấp xỉ)
+
+Thang **3.9 mét mỗi đơn vị COLMAP** (trung bình hai ước lượng ở các phần trên; khoảng 3.3 đến 4.4, sai số khoảng ±15%). Mọi số mét dưới đây chỉ là **nhân số đơn vị với 3.9**, số trong ngoặc là khoảng khi thang nằm trong 3.3–4.4. Không phải đo mét trực tiếp.
+
+**Sai số định vị theo kế hoạch Chuyên đề** (scripts/17, F2/F3/F6, 26 người), mét:
+
+| Phương pháp | Mức A: trung bình | Mức A: P95 | Mức B: trung bình | Mức B: P95 |
+|---|---|---|---|---|
+| Detection conf cao nhất (một khung) | 0.19 (0.16–0.21) | 0.36 (0.31–0.41) | 0.19 (0.16–0.21) | 0.36 (0.31–0.41) |
+| Trung bình các điểm chạm đất | 0.11 (0.09–0.12) | 0.22 (0.19–0.25) | 0.29 (0.25–0.33) | 0.64 (0.54–0.72) |
+| L2 đa tia | 0.12 (0.10–0.13) | 0.26 (0.22–0.29) | 0.38 (0.32–0.43) | 0.88 (0.74–0.99) |
+| Huber-IRLS (trọng số q) | 0.11 (0.10–0.13) | 0.26 (0.22–0.29) | 0.32 (0.27–0.36) | 0.72 (0.61–0.81) |
+| Huber-IRLS (trọng số q × conf) | 0.13 (0.11–0.15) | 0.26 (0.22–0.29) | 0.17 (0.15–0.19) | 0.35 (0.29–0.39) |
+
+**Các đại lượng khác theo mét** (trung vị, ảnh lẻ F0–F6, scripts/10 và 08):
+
+| Đại lượng | Đơn vị COLMAP | Mét |
+|---|---|---|
+| Bán kính khớp người thật (R) | 0.5 | 1.95 (1.65–2.20) |
+| Sai số một detection riêng lẻ | 0.16 | 0.62 (0.53–0.70) |
+| Sai số đỉnh lưới M2 | 0.09 | 0.35 (0.30–0.40) |
+| Sai số Huber-IRLS, nhóm sạch | 0.052 | 0.20 (0.17–0.23) |
+| Sai số Huber-IRLS, nhóm lẫn nhiễu (bán kính 1.0) | 0.113 | 0.44 (0.37–0.50) |
+
+**Nhiễu vị trí camera đã thử** (σ = 0.03, 0.06, 0.09, 0.15 đơn vị) tương ứng khoảng 12, 23, 35 và 59 cm ở thang 3.9 (bản ghi trước ghi 10, 20, 30, 50 cm theo thang 3.3). Kết luận định tính không đổi: ổn định đến khoảng 20 cm, mất lợi thế từ khoảng 30 cm.
+
+**Hiểu đúng:** sai số định vị khoảng 0.1 đến 0.4 mét tùy phương pháp, nhỏ hơn thân người (khoảng 0.5 mét bề ngang), nhưng cần nhớ nhãn "người thật" cũng là tâm của các điểm nhãn chiếu xuống mặt đất, nên sai số này đo độ nhất quán so với nhãn, không phải so với vị trí đo bằng GPS mặt đất.
