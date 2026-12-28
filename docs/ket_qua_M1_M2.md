@@ -267,3 +267,18 @@ Dùng DEM cùng độ cao GPS trong KML để ước lượng độ cao camera s
 Thang mét ước lượng khoảng **3.6 đến 4.4 mét mỗi đơn vị** (F1 đến F6), cao hơn 10–20% so với giả định 35 m (3.2 đến 3.7). Độ không chắc chắn còn khoảng ±10% (không rõ độ cao GPS tính từ đâu; F0 lệch nhiều, 3.7 đến 4.9). **Chưa thay thế được tọa độ mét thật:** muốn tia giao DEM trong hệ ENU cần vị trí camera đã quy chiếu theo mét/địa lý (poses.json), mà dữ liệu công khai không có.
 
 **Kiểm tra lại bằng DGM 10 m của chính người dùng** (`data/dgm_10m.tif`, hệ MGI Austria GK Central EPSG:31255, Land Oberösterreich; scripts/19_dgm_scale.py): so với DEM 1 m của BEV, độ cao đất lệch trung bình +0.3 m (độ lệch chuẩn 0.7 đến 1.1 m, 95% điểm lệch dưới 2.5 m); địa hình trong một vùng bay 30 m chỉ chênh khoảng 1.4 m (dốc khoảng 2.5 độ). Ước lượng thang mét gần như trùng với bản BEV (chênh không quá 0.01 mét mỗi đơn vị ở mọi chuyến bay): F1–F6 trung bình **3.89 mét mỗi đơn vị** (H1; khoảng 3.60 đến 4.41), H2 trung bình 3.84, so với 3.49 theo giả định camera cao 35 m. Nguồn DEM không làm đổi kết luận; độ không chắc chắn chính còn lại là độ cao GPS (tính từ đâu) chứ không phải DEM. Kết quả: `outputs/dgm_scale.json`.
+
+## Pose trong dữ liệu và ghép với quỹ đạo GPS (scripts/20_georegister.py)
+
+`RGB_poses.json` / `thermal_poses.json` (và thư mục `COLMAP/`) đến từ phần mềm dựng ảnh COLMAP (`project.ini` ghi đường dẫn "VisualPoseEstimation"): đúng hình học nhưng **tỉ lệ tùy ý, chưa quy chiếu địa lý**. File KML (`_flights/`) chỉ có đường bay GPS, không có mốc thời gian theo ảnh. Cách thử: ghép quỹ đạo camera (chiếu lên mặt đất) với đường bay GPS bằng phép đồng dạng (tỉ lệ, góc xoay quanh phương thẳng đứng, tịnh tiến, có thể lật), tối thiểu hóa khoảng cách chamfer hai chiều.
+
+| Chuyến | Tỉ lệ từ ghép hình dạng (mét/đơn vị) | Sai khớp trung bình (m) | Tỉ lệ từ độ cao GPS + DGM | Chênh |
+|---|---|---|---|---|
+| F1 | 3.30 | 0.42 | 4.41 | −25% |
+| F2 | 3.37 | 0.24 | 3.60 | −6% |
+| F3 | 4.17 | 0.28 | 3.88 | +7% |
+| F4 | 4.20 | 0.26 | 4.14 | +1% |
+| F5 | 3.25 | 0.23 | 3.71 | −12% |
+| F6 | 3.29 | 0.24 | 3.60 | −9% |
+
+Hai ước lượng độc lập (hình dạng đường bay, và độ cao bay) cho kết quả cùng bậc **3.3 đến 4.4 mét mỗi đơn vị**, lệch nhau dưới 12% ở 5/6 chuyến (F1 lệch 25%). Ghép hình dạng có nghiệm thứ hai kém hơn khoảng 1.3 đến 2 lần (đường bay dạng lưới có thể gần đối xứng), nên chưa phải nghiệm duy nhất chắc chắn. Kết luận: có thể báo **thang mét xấp xỉ, sai số khoảng ±15%**; **chưa có pose chuẩn theo mét** (ENU) nên chưa làm được phần tia giao DEM chính xác. Kết quả: `outputs/georegister.json`.
