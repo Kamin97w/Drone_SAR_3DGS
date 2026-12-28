@@ -310,3 +310,7 @@ Thang **3.9 mét mỗi đơn vị COLMAP** (trung bình hai ước lượng ở 
 **Nhiễu vị trí camera đã thử** (σ = 0.03, 0.06, 0.09, 0.15 đơn vị) tương ứng khoảng 12, 23, 35 và 59 cm ở thang 3.9 (bản ghi trước ghi 10, 20, 30, 50 cm theo thang 3.3). Kết luận định tính không đổi: ổn định đến khoảng 20 cm, mất lợi thế từ khoảng 30 cm.
 
 **Hiểu đúng:** sai số định vị khoảng 0.1 đến 0.4 mét tùy phương pháp, nhỏ hơn thân người (khoảng 0.5 mét bề ngang), nhưng cần nhớ nhãn "người thật" cũng là tâm của các điểm nhãn chiếu xuống mặt đất, nên sai số này đo độ nhất quán so với nhãn, không phải so với vị trí đo bằng GPS mặt đất.
+
+## Kiểm tra nội tham số camera nhiệt
+
+Công cụ làm phẳng ảnh đi kèm dữ liệu (`data/RAW_lowresRGB/_rectification/src/undistort.cpp`) dựng ma trận camera mới cho ảnh 512×512 với tiêu cự f = 512 / 0.95 = **538.9 pixel** và điểm chính ở giữa ảnh (256, 256), không méo. Đây trùng với giá trị mà `PinholeCamera.from_fov(512, 512, 50.82)` đang dùng (538.9). Vậy nội tham số dùng trong toàn bộ pipeline là đúng với cách tạo ảnh `thermal_rect_meanAdj`; không cần sửa gì, các kết quả không đổi. (Tiêu cự 533 pixel trong file `Pinhole_Calib_Calibration_FLIR.yml` là của ảnh nhiệt gốc 640×512 trước khi làm phẳng, không áp dụng cho ảnh 512×512.)

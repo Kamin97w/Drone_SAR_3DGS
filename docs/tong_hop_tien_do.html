@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Drone SAR 3D: tổng hợp tiến độ</title>
+<style>
+  body { font: 15px/1.5 "Segoe UI", Arial, sans-serif; color: #1c2430; background: #fff; margin: 0; padding: 28px 32px; max-width: 980px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #5b6672; margin: 0 0 18px; }
+  .nums { display: flex; gap: 12px; margin-bottom: 18px; }
+  .num { flex: 1; border: 1px solid #d5dbe1; border-radius: 8px; padding: 10px 14px; }
+  .num b { display: block; font-size: 24px; }
+  .num span { color: #5b6672; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-size: 13px; color: #5b6672; border-bottom: 2px solid #1c2430; padding: 6px 10px; }
+  td { border-bottom: 1px solid #e3e8ed; padding: 7px 10px; vertical-align: top; }
+  .tag { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .ok { background: #dff3e6; color: #17633a; }
+  .part { background: #fdf0d5; color: #8a5a00; }
+  .no { background: #fbe0e0; color: #9b1c1c; }
+  .later { background: #e8ecf0; color: #4a5560; }
+  .foot { margin-top: 14px; color: #3b4651; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<h1>Drone SAR 3D: tổng hợp tiến độ</h1>
+<p class="sub">Gộp kết quả phát hiện người từ nhiều ảnh nhiệt drone (bộ dữ liệu JKU AOS) trong không gian 3D để giảm báo nhầm và định vị người. Cập nhật 27/12/2026.</p>
+
+<div class="nums">
+  <div class="num"><b>0.963</b><span>AP sau khi gộp ảnh (YOLOX + bộ lọc Bayes)<br>khoảng tin cậy 95%: 0.92 – 1.00</span></div>
+  <div class="num"><b>0.824</b><span>AP khi chỉ cộng điểm thô (đường cơ sở)</span></div>
+  <div class="num"><b>0.96 / 0.91</b><span>precision / recall<br>(50 đúng, 2 báo nhầm, 55 người)</span></div>
+</div>
+
+<table>
+<tr><th>Hạng mục</th><th>Trạng thái</th><th>Kết quả / ghi chú</th></tr>
+<tr><td>Đọc dữ liệu, bảng B1</td><td><span class="tag ok">Xong</span></td><td>Ảnh, pose và detection của F0 đến F7</td></tr>
+<tr><td>Pixel thành tia 3D, giao mặt đất</td><td><span class="tag ok">Xong</span></td><td>Mặt đất F0 đến F6 hiệu chỉnh từ nhãn</td></tr>
+<tr><td>Gộp nhiều ảnh: M1, bộ lọc Bayes M2, tinh chỉnh vị trí M3</td><td><span class="tag ok">Xong</span></td><td>M2 tốt hơn M1 rõ rệt; gộp ảnh giảm sai số vị trí khoảng 3 lần so với từng ảnh</td></tr>
+<tr><td>Huấn luyện YOLOX-s trên dữ liệu JKU</td><td><span class="tag ok">Xong</span></td><td>15 epoch, AP50 trên tập valid 0.987</td></tr>
+<tr><td>Đánh giá chặt: bỏ một chuyến bay ra ngoài, khoảng tin cậy</td><td><span class="tag ok">Xong</span></td><td>Kết quả giữ nguyên 0.963</td></tr>
+<tr><td>Thí nghiệm bổ sung</td><td><span class="tag ok">Xong</span></td><td>AP theo số ảnh (M2 hơn M1 từ khoảng 12 ảnh), tâm hơn đáy box, tốc độ khoảng 72 FPS, chịu được nhiễu vị trí camera</td></tr>
+<tr><td>Xem 3D bằng Viser</td><td><span class="tag part">Code xong</span></td><td>Chưa kiểm tra trực quan trên trình duyệt</td></tr>
+<tr><td>README và 19 test</td><td><span class="tag ok">Xong</span></td><td>Đã đẩy lên GitHub (nhánh feat/io-geometry-export)</td></tr>
+<tr><td>Định vị theo mét</td><td><span class="tag part">Xấp xỉ</span></td><td>Thang mét ước lượng từ DGM + GPS: khoảng 3.9 m mỗi đơn vị (3.3 đến 4.4, sai số ±15%). Sai số định vị khoảng 0.2 đến 0.4 m. Chưa có pose chuẩn theo mét nên chưa tia giao DEM chính xác</td></tr>
+<tr><td>Huấn luyện YOLOX thêm nhiều lần (seed khác)</td><td><span class="tag later">Chưa chạy</span></td><td>Để biết kết quả có ổn định không</td></tr>
+<tr><td>Báo cáo</td><td><span class="tag later">Để sau</span></td><td></td></tr>
+</table>
+
+<p class="foot"><b>Hạn chế:</b> chỉ 7 chuyến bay (F0 đến F6), 55 người, huấn luyện YOLOX một lần. Phần chắc chắn nhất là bộ lọc M2 tốt hơn cộng thô M1; chênh lệch giữa YOLOX và YOLOv3 sau khi gộp ảnh chưa đủ chắc chắn về thống kê.</p>
+</body>
+</html>
