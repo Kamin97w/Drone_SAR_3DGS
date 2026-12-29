@@ -327,3 +327,9 @@ Cùng cấu hình, 15 epoch, chỉ đổi seed; AP trung bình F0–F6 trên cá
 | **Trung bình ± độ lệch** | **0.816 ± 0.027** | **0.971 ± 0.007** |
 
 M2 vẫn cao hơn M1 rõ ràng ở cả 3 seed, và kết quả M2 ổn định giữa các lần huấn luyện. Giới hạn: vẫn chỉ 7 cảnh / 55 người.
+
+## Kiểm tra chiếu ngược (back-projection)
+
+Script 21 chiếu vị trí 3D của từng người (Huber-IRLS, trọng số q×conf, vòng gom 0.5) về lại ảnh nhiệt, vẽ lên khung GT (`outputs/backproj/F0..F6.png`). Sai khác tới tâm khung GT gần nhất trên frame lẻ: trung vị 1.0–3.4 px, ≥98% trong 10 px ở cả 7 cảnh.
+
+Lần chạy đầu với vòng gom 1.0 cho lệch lớn ở F3/F4/F6 (12–19 px). Kiểm tra (script 22, 23): chiếu từ chính nhãn GT thì lệch <1 px (mặt phẳng và pose nhất quán); nguyên nhân là người đứng cách nhau chỉ ~0.9 đơn vị nên vòng 1.0 hút phát hiện của người bên cạnh (sai số Huber 0.29–0.38 ở vòng 1.0 so với 0.04–0.05 ở vòng 0.5). Vòng gom phải nhỏ hơn khoảng cách giữa hai người liền kề.

@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt, matplotlib.patches as mp
 from PIL import Image
 from modules.fusion import gt_people
 from modules.localize import detection_rays, project_to_plane, solve_point
-GATE, DELTA, CMIN = 1.0, 0.9, 0.05
+GATE, DELTA, CMIN = 0.5, 0.9, 0.05  # gate must stay below the spacing of neighbouring persons (~0.9 units in F3/F4/F6)
 LAB = Path("data/YOLO/data/SARAOS/img/TEST")
 
 def run(name):
