@@ -19,7 +19,7 @@ class Exp(MyExp):
         self.no_aug_epochs = 3
         self.warmup_epochs = 1
         self.eval_interval = 3
-        self.data_num_workers = 4
+        self.data_num_workers = int(os.environ.get("WORKERS", 4))
         self.test_conf = 0.0001                      # same low threshold as JKU JSON
         self.nmsthre = 0.45
         self.exp_name = "yolox_s_sar"

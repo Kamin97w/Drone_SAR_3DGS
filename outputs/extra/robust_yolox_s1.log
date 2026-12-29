@@ -1,0 +1,24 @@
+F0 done
+F1 done
+F2 done
+F3 done
+F4 done
+F5 done
+F6 done
+
+Detections: outputs/yolox/yolox_test_noAHE_s1.json
+LEAVE-ONE-FLIGHT-OUT (odd frames of the held-out flight)
+flight people   M1 AP   M2 AP  TP  FP    thr   AP 80% frames (mean¡Àsd)
+F0          3   1.000   1.000   3   0   4.72            1.000 ¡À 0.000
+F1         10   1.000   1.000  10   2   3.55            1.000 ¡À 0.000
+F2         10   0.800   1.000  10   0   3.48            0.935 ¡À 0.048
+F3          6   0.667   1.000   5   0   3.36            0.992 ¡À 0.036
+F4          6   0.333   0.833   4   0   4.06            0.834 ¡À 0.038
+F5         10   0.900   1.000  10   0   3.47            0.995 ¡À 0.022
+F6         10   0.800   1.000  10   0   3.42            1.000 ¡À 0.000
+
+mean AP  M1 0.786 (bootstrap over scenes 95%: [0.61, 0.924])
+mean AP  M2 0.976 (bootstrap over scenes 95%: [0.929, 1.0])
+mean AP M2 over 20 random 80%-frame subsets: 0.965 ¡À 0.011
+pooled operating point: TP 52, FP 2, persons 55
+  precision 0.963 (Wilson 95%: 0.875-0.990)   recall 0.945 (Wilson 95%: 0.851-0.981)

@@ -314,3 +314,16 @@ Thang **3.9 mét mỗi đơn vị COLMAP** (trung bình hai ước lượng ở 
 ## Kiểm tra nội tham số camera nhiệt
 
 Công cụ làm phẳng ảnh đi kèm dữ liệu (`data/RAW_lowresRGB/_rectification/src/undistort.cpp`) dựng ma trận camera mới cho ảnh 512×512 với tiêu cự f = 512 / 0.95 = **538.9 pixel** và điểm chính ở giữa ảnh (256, 256), không méo. Đây trùng với giá trị mà `PinholeCamera.from_fov(512, 512, 50.82)` đang dùng (538.9). Vậy nội tham số dùng trong toàn bộ pipeline là đúng với cách tạo ảnh `thermal_rect_meanAdj`; không cần sửa gì, các kết quả không đổi. (Tiêu cự 533 pixel trong file `Pinhole_Calib_Calibration_FLIR.yml` là của ảnh nhiệt gốc 640×512 trước khi làm phẳng, không áp dụng cho ảnh 512×512.)
+
+## Huấn luyện lại YOLOX-s với 3 seed (độ tin cậy)
+
+Cùng cấu hình, 15 epoch, chỉ đổi seed; AP trung bình F0–F6 trên các frame lẻ (script 15):
+
+| Seed | M1 AP | M2 AP |
+|---|---|---|
+| 0 (gốc) | 0.824 | 0.963 |
+| 1 | 0.786 | 0.976 |
+| 2 | 0.838 | 0.973 |
+| **Trung bình ± độ lệch** | **0.816 ± 0.027** | **0.971 ± 0.007** |
+
+M2 vẫn cao hơn M1 rõ ràng ở cả 3 seed, và kết quả M2 ổn định giữa các lần huấn luyện. Giới hạn: vẫn chỉ 7 cảnh / 55 người.
